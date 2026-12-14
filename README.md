@@ -1,1 +1,327 @@
-# Kamdyn---FIQ
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kamdyn FIQ · TritoX QC</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#080a0f;--surface:#111520;--surface2:#171c2c;--surface3:#1e2438;
+  --border:#252d45;--border2:#2e3850;
+  --accent:#00d4ff;--accent2:#0085ff;--accent3:#7b2fff;
+  --pass:#00e887;--pass-bg:rgba(0,232,135,0.07);
+  --fail:#ff4d6a;--fail-bg:rgba(255,77,106,0.07);
+  --warn:#ffb347;--warn-bg:rgba(255,179,71,0.07);
+  --stop:#ff2d55;--stop-bg:rgba(255,45,85,0.12);
+  --text:#dce4f5;--text2:#8a97bb;--muted:#424d6b;
+  --sans:'DM Sans',sans-serif;--brand:'Orbitron',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(0,133,255,0.08) 0%,transparent 70%),
+  radial-gradient(ellipse 40% 30% at 90% 10%,rgba(123,47,255,0.06) 0%,transparent 60%);}
+.app{max-width:1200px;margin:0 auto;padding:36px 24px 80px;}
+/* Header */
+.brand-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px;padding-bottom:28px;border-bottom:1px solid var(--border);}
+.brand-left{display:flex;align-items:center;gap:16px;}
+.back-link{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:24px;transition:all .2s;}
+.back-link:hover{border-color:var(--accent);color:var(--accent);transform:translateX(-2px);}
+.brand-logo{width:64px;height:56px;border-radius:0;flex-shrink:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:none;position:relative;overflow:hidden;}
+.brand-logo img{width:100%;height:100%;object-fit:contain;display:block;}
+.brand-logo::after{content:none;}
+.brand-name{font-family:var(--brand);font-size:22px;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.brand-sub{font-size:12px;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;}
+.brand-right{display:flex;align-items:center;gap:16px;}
+.resource-links{display:flex;align-items:center;gap:10px;}
+.resource-link{height:40px;display:inline-flex;align-items:center;gap:9px;padding:0 15px;border:1px solid var(--border2);border-radius:10px;background:var(--surface2);color:var(--text);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:all .2s;}
+.resource-link:hover{border-color:var(--accent);background:rgba(0,133,255,.08);transform:translateY(-1px);}
+.resource-icon{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;}
+.resource-icon.sheet{background:#188038;}
+.resource-icon.doc{background:#1a73e8;}
+.status-links{display:flex;align-items:center;gap:10px;}
+.brand-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:11px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;}
+
+.debug-btn{background:#1e2438;border:1px solid #2e3850;color:#8a97bb;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;transition:all 0.15s;}
+.debug-btn:hover{border-color:#00d4ff;color:#00d4ff;}
+
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pass);margin-right:5px;animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+@media(max-width:900px){
+  .brand-header{align-items:flex-start;flex-direction:column;}
+  .brand-right{width:100%;justify-content:space-between;flex-wrap:wrap;}
+}
+@media(max-width:560px){
+  .resource-links{width:100%;}
+  .resource-link{flex:1;justify-content:center;padding:0 10px;}
+}
+/* Upload */
+.upload-zone{border:2px dashed var(--border2);border-radius:20px;padding:56px 32px;text-align:center;cursor:pointer;transition:all 0.25s;background:var(--surface);margin-bottom:32px;position:relative;overflow:hidden;}
+.upload-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 100%,rgba(0,133,255,0.04) 0%,transparent 70%);pointer-events:none;}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--accent2);background:rgba(0,133,255,0.04);}
+.upload-zone input{display:none;}
+.upload-icon{font-size:42px;margin-bottom:16px;display:block;}
+.upload-zone h2{font-size:18px;font-weight:700;margin-bottom:8px;font-family:var(--brand);letter-spacing:1px;}
+.upload-zone p{font-size:13px;color:var(--text2);line-height:1.7;}
+.btn-upload{display:inline-block;margin-top:20px;padding:12px 32px;background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all 0.2s;font-family:var(--sans);letter-spacing:0.5px;box-shadow:0 4px 20px rgba(0,133,255,0.25);}
+.btn-upload:hover{transform:translateY(-1px);}
+/* Progress */
+.progress-wrap{display:none;margin-bottom:28px;}
+.progress-label{font-size:12px;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.progress-track{height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));border-radius:4px;transition:width 0.3s;}
+/* Summary */
+.summary-bar{display:flex;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+.summary-card{flex:1;min-width:130px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+.sc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;font-weight:600;}
+.sc-val{font-family:var(--brand);font-size:30px;font-weight:700;}
+.sc-total .sc-val{color:var(--text);}
+.sc-pass .sc-val{color:var(--pass);}
+.sc-fail .sc-val{color:var(--fail);}
+.sc-warn .sc-val{color:var(--warn);}
+/* Toolbar */
+.toolbar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+.filter-btn{padding:7px 18px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:13px;cursor:pointer;transition:all 0.15s;font-family:var(--sans);font-weight:500;}
+.filter-btn:hover{border-color:var(--accent2);color:var(--text);}
+.filter-btn.active{background:linear-gradient(135deg,var(--accent2),var(--accent3));border-color:transparent;color:#fff;}
+.search-box{margin-left:auto;padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;width:210px;font-family:var(--sans);outline:none;transition:border-color 0.2s;}
+.search-box:focus{border-color:var(--accent2);}
+.search-box::placeholder{color:var(--muted);}
+.btn-action{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;cursor:pointer;transition:all 0.15s;font-family:var(--sans);font-weight:500;}
+.btn-action:hover{border-color:var(--accent2);color:var(--text);}
+.btn-stop{border-color:rgba(255,45,85,0.4);color:var(--stop);}
+.btn-stop:hover{border-color:var(--stop);background:var(--stop-bg);}
+.btn-danger:hover{border-color:var(--fail);color:var(--fail);}
+/* Table */
+.results-wrap{display:none;}
+.results-table{width:100%;border-collapse:collapse;}
+.results-table thead tr{border-bottom:1px solid var(--border);}
+.results-table th{text-align:left;padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;white-space:nowrap;}
+.row-card{border-bottom:1px solid var(--border);transition:background 0.15s;}
+.row-card:hover{background:rgba(255,255,255,0.015);}
+/* STOP banner */
+.stop-banner{background:var(--stop-bg);border-left:3px solid var(--stop);padding:8px 14px;font-size:12px;font-weight:700;color:var(--stop);letter-spacing:0.5px;}
+.row-main{display:grid;grid-template-columns:32px 200px 140px 90px 110px 105px 1fr;align-items:center;gap:0;cursor:pointer;padding:15px 14px;}
+.row-expand{color:var(--muted);font-size:10px;transition:transform 0.2s;user-select:none;}
+.row-expand.open{transform:rotate(90deg);color:var(--accent);}
+.col-name .cname{font-weight:600;font-size:14px;color:var(--text);}
+.col-name .fname{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.chip-farmers{background:rgba(255,179,71,0.12);color:var(--warn);border:1px solid rgba(255,179,71,0.2);}
+.chip-farmer-bristol{background:rgba(123,47,255,0.12);color:#a78bfa;border:1px solid rgba(123,47,255,0.2);}
+.chip-bristol{background:rgba(0,133,255,0.12);color:var(--accent);border:1px solid rgba(0,133,255,0.2);}
+.chip-unknown{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:700;}
+.status-pass{background:var(--pass-bg);color:var(--pass);border:1px solid rgba(0,232,135,0.2);}
+.status-fail{background:var(--fail-bg);color:var(--fail);border:1px solid rgba(255,77,106,0.2);}
+.status-warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(255,179,71,0.2);}
+.err-pill{display:inline-block;background:var(--fail-bg);color:var(--fail);border:1px solid rgba(255,77,106,0.2);border-radius:5px;padding:2px 9px;margin:2px 3px 2px 0;font-size:11px;}
+.warn-pill{display:inline-block;background:var(--warn-bg);color:var(--warn);border:1px solid rgba(255,179,71,0.2);border-radius:5px;padding:2px 9px;margin:2px 3px 2px 0;font-size:11px;}
+.ok-text{color:var(--pass);font-size:12px;font-weight:600;}
+/* Details */
+.row-details{display:none;padding:4px 14px 22px 46px;gap:10px;}.row-details.open{display:flex;flex-direction:column;}.row-details-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
+
+.detail-group{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.detail-group h4{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.check-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:13px;line-height:1.4;}
+.check-item:last-child{margin-bottom:0;}
+.ci-icon{flex-shrink:0;margin-top:1px;}
+.ci-ok{color:var(--pass);}.ci-fail{color:var(--fail);}.ci-warn{color:var(--warn);}.ci-info{color:var(--accent);}
+.ci-label{color:var(--text2);flex:1;}
+.ci-val{font-size:12px;font-weight:600;white-space:nowrap;}
+.ci-val.bad{color:var(--fail);}.ci-val.ok{color:var(--pass);}.ci-val.neutral{color:var(--text2);}
+.vehicle-item{background:var(--surface3);border-radius:8px;padding:11px 13px;margin-bottom:7px;}
+.vehicle-item:last-child{margin-bottom:0;}
+.v-name{font-weight:600;font-size:13px;margin-bottom:6px;color:var(--text);}
+.v-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;}
+.v-ok{background:var(--pass-bg);color:var(--pass);padding:2px 9px;border-radius:4px;font-size:11px;font-weight:600;}
+.v-fail{background:var(--fail-bg);color:var(--fail);padding:2px 9px;border-radius:4px;font-size:11px;font-weight:600;}
+.v-info{background:rgba(0,133,255,0.1);color:var(--accent);padding:2px 9px;border-radius:4px;font-size:11px;font-weight:600;}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-row td{padding:16px 14px;color:var(--text2);font-size:13px;border-bottom:1px solid var(--border);}
+
+/* AgencyZoom Checklist */
+.az-panel{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:4px;}
+.az-panel h4{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:12px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.az-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:13px;}
+.az-row:last-child{margin-bottom:0;}
+.az-label{color:var(--text2);flex:1;min-width:120px;font-size:12px;}
+.az-val{color:var(--text);font-weight:600;flex:2;font-size:13px;}
+.az-copy{background:var(--surface3);border:1px solid var(--border2);color:var(--accent);border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;transition:all 0.15s;white-space:nowrap;font-family:var(--sans);}
+.az-copy:hover{background:rgba(0,212,255,0.1);border-color:var(--accent);}
+.az-copy.copied{background:rgba(0,232,135,0.1);border-color:var(--pass);color:var(--pass);}
+.az-manual{color:var(--warn);font-size:11px;font-style:italic;}
+/* Home QC group */
+.home-group{border-color:rgba(123,47,255,0.3);}
+.home-group h4{color:#a78bfa;}
+
+
+/* Bookmarklet Section */
+.footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.footer-brand{font-family:var(--brand);font-size:13px;letter-spacing:2px;background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.footer-note{font-size:12px;color:var(--muted);}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin:15px 0}.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:7px}.check{padding:10px;border-radius:7px;background:var(--surface2);font-size:13px}.bad{color:var(--fail)}.good{color:var(--pass)}.review{color:var(--warn)}summary{cursor:pointer;font-weight:700}label{font-size:13px;color:var(--text2)}input,select{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px;color:var(--text)}.rules{color:var(--text2);line-height:1.7;font-size:13px}button{cursor:pointer}h3{margin-bottom:14px} .check small{display:block;color:var(--text2);margin-top:5px}/* Match the original QC typography; disclosure rows must not inherit bold summary text. */
+summary.row-main{font-family:var(--sans);font-size:13px;font-weight:400;line-height:1.4;list-style:none;}
+summary.row-main::-webkit-details-marker{display:none;}
+.row-main .rules{font-weight:400;}
+.row-main .err-pill,.row-main .warn-pill{font-family:var(--sans);font-size:11px;font-weight:400;line-height:1.4;}
+.row-details-grid{font-family:var(--sans);font-weight:400;}
+.check-item small{font-family:var(--sans);font-weight:400;}
+button,input,select{font-family:var(--sans);}
+ .summary-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:9px}.summary-num{font-family:var(--brand);font-size:28px;font-weight:700}#progress{font-size:13px;color:var(--text2);margin:15px 0}.toolbar-right{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.toolbar input{border-radius:20px;font-size:13px}.row-card details[open]>.row-main .cname{color:var(--text)}
+.jeff-helper-setup{margin-top:28px;padding:24px;border:1px solid rgba(0,212,255,.32);border-radius:16px;background:linear-gradient(135deg,rgba(0,212,255,.055),rgba(123,47,255,.055));}
+.jeff-helper-setup h3{margin:0 0 12px;color:var(--accent);font-size:14px;letter-spacing:.3px;}
+.jeff-helper-setup ol{margin:0 0 16px;padding-left:20px;color:var(--text2);font-size:12px;line-height:1.85;}
+.jeff-helper-setup strong{color:var(--text);}
+.jeff-helper-btn{height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 17px;border:0;border-radius:9px;background:linear-gradient(135deg,#00cfff,#7b2fff);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--sans);box-shadow:0 8px 24px rgba(0,150,255,.18);}
+.jeff-helper-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.jeff-helper-card{width:min(1000px,96vw);max-height:88vh;background:var(--surface);border:1px solid var(--border2);border-radius:14px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55);}
+.jeff-helper-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);}
+.jeff-helper-actions{display:flex;gap:8px;}
+.jeff-helper-code{margin:0;padding:18px;max-height:68vh;overflow:auto;white-space:pre;font:12px/1.5 Consolas,Monaco,monospace;color:#dce4f5;background:#0b0e16;}
+#jeffHelperDialog{width:min(1000px,calc(100% - 32px));padding:0;max-height:88vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:14px}
+#jeffHelperDialog::backdrop{background:rgba(0,0,0,.72)}
+.jeff-helper-head{flex-wrap:wrap;gap:10px}.jeff-helper-actions{flex-wrap:wrap}
+.lead-card{border-color:#237949}.lead-card h4{color:#64dc96}</style></head><body><main class="app"><header class="brand-header"><div class="brand-left"><a class="back-link" href="https://tritoxtech.github.io/Qccheck/" aria-label="Back to QC main page" title="Back to QC main page">←</a><div class="brand-logo"><img src="data:image/jpeg;base64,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" alt="TritoX logo"/></div><div><div class="brand-name">TritoX</div><div class="brand-sub">Kamdyn FIQ · Bristol West Auto &amp; Home</div></div></div></header>
+<div class="upload-zone" id="zone"><h2>Drop Quote PDFs Here</h2><p>Farmers · Bristol West Auto · Home · Bundles · Multiple PDFs</p><button class="btn-upload" id="select">Select PDF Files</button><input type="file" id="files" accept="application/pdf" multiple></div><details style="margin:16px 0;color:var(--text2);font-size:13px;line-height:1.8"><summary>Kamdyn QC criteria</summary><p>Kamdyn Klingensmith Agency · Effective: 7 days · BI and UM/UIM BI at least $50,000/$100,000; PD at least $50,000 · Medical $5,000 · All vehicles: Comp and Collision $1,000; Roadside / Towing and road service included; Uninsured Property Damage required when Comp and Collision are included · Discounts: Home (inc Condo) and Homeowner.<br>Home: Liability $500,000; Guest Medical $5,000; Service line and Sewer and drain included.</p></details><p id="progress" aria-live="polite"></p><div class="summary-bar" id="summary" aria-live="polite"></div><div class="toolbar"><div class="filters"><button class="filter-btn active" data-filter="all">All</button><button class="filter-btn" data-filter="fail">Flagged</button><button class="filter-btn" data-filter="review">Warnings</button><button class="filter-btn" data-filter="pass">Passed</button></div><div class="toolbar-right"><input id="search" placeholder="🔍 Search customer name..."><button class="btn-action" id="export">↓ Export All</button><button class="btn-action btn-danger" id="exportFlagged">↓ Export Flagged</button><button class="btn-action" id="clear">Clear All</button></div></div><div style="overflow-x:auto"><table class="results-table"><thead><tr><th>Customer</th><th>Type</th><th>Vehicles</th><th>Status</th><th>Flags / Notes</th></tr></thead><tbody id="results"></tbody></table></div><section style="margin:24px 0;padding:20px;border:1px solid var(--border);border-radius:12px"><h3>Tritox Lead Info — ALTA setup</h3><p>Install Tampermonkey, copy this script into a new userscript, save, and refresh ALTA. The movable panel shows prior insurance BI/PD and warns to use at least 50/100/50. Open Prior insurance information to capture the values. It does not change coverage fields.</p><button class="btn-action" id="copyHelper">Copy Tampermonkey Script</button><details><summary>View script</summary><pre id="helperCode" style="white-space:pre-wrap;max-height:350px;overflow:auto"></pre></details></section><footer class="footer"><span class="footer-brand">TRITOX QC</span><span class="footer-note">PDFs processed locally in your browser</span></footer></main><script>
+const results=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=s=>s==null?null:Number(String(s).replace(/[$,\s]/g,''));
+const dollars=n=>n==null?'Unavailable':n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+const datePattern=/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/i;
+const timestamp=s=>{if(!s)return NaN;const m=s.match(/^(\d+)\/(\d+)\/(\d+)$/);return m?Date.UTC(+m[3]+(m[3].length===2?2000:0),+m[1]-1,+m[2]):Date.parse(s+' UTC');};
+const clean=s=>s.replace(/\u00a0/g,' ').replace(/[®™]/g,'').split('\n').map(x=>x.trim().replace(/[ \t]+/g,' ')).join('\n');
+const heading=/^(?:(Farmers|Bristol West)\s+)?(Auto|Home|Renters)\s+quote\s+(summary|details)\b/im;
+function pageText(items){
+ const positioned=items.filter(i=>i.str?.trim()).map(i=>({x:i.transform[4],y:i.transform[5],s:i.str.trim()})).sort((a,b)=>b.y-a.y||a.x-b.x);
+ const rows=[];for(const i of positioned){const row=rows.at(-1);if(row&&Math.abs(row.y-i.y)<=2.5)row.items.push(i);else rows.push({y:i.y,items:[i]});}
+ return rows.map(row=>row.items.sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ')).join('\n');
+}
+function analyze(raw,filename){
+ const pages=raw.split('\f').map(clean),whole=pages.join('\n'),blocks={},checks=[];
+ const add=(group,label,expected,found,ok)=>checks.push({group,label,expected,found:found??'Unavailable',state:ok==null?'review':ok?'pass':'fail'});
+ let current=null;
+ for(const page of pages){
+  const h=/^(?:(Farmers|Bristol\s+West)\s+)?(Auto|Home)\s+quote\s+(summary|details)\b/im.exec(page);
+  if(h){current=h[2].toLowerCase();const b=blocks[current]??={summary:[],details:[],carrier:null};b[h[3].toLowerCase()].push(page);if(h[1])b.carrier=h[1];}
+  else if(current)(blocks[current].details).push(page);
+ }
+ const type=[['auto','Auto'],['home','Home']].filter(([k])=>blocks[k]).map(([,label])=>label).join(' + ')||'Unknown';
+ let name=filename.replace(/\.pdf$/i,'').replace(/_/g,' '),vehicleCount=null;
+ const preparedName=whole.match(/^\d{8,}\s+(.+?)(?=\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|\n)/im)?.[1];
+ if(preparedName)name=preparedName.trim();
+ if(type==='Unknown')add('PDF','Quote type','Auto or Home quote summary/details',null,null);
+ const firstDate=t=>datePattern.exec(t)?.[0];
+ const rowValue=(t,label)=>{
+  const m=new RegExp('^'+label+'[ \\t:]*([^\\n]*)(?:\\n|$)','im').exec(t);if(!m)return null;
+  const same=m[1].trim();if(same)return same;
+  const next=t.slice(m.index+m[0].length).split('\n')[0].trim();
+  return /^(?:\$|\d|Yes\b|Included\b|Standard\b|Not included\b|None\b|No\b|[-–—]$)/i.test(next)?next:'';
+ };
+ const get=(b,label)=>rowValue(b.details.join('\n'),label)??rowValue(b.summary.join('\n'),label);
+ const amount=v=>{const m=v?.match(/\$?\s*([\d,]+(?:\.\d{1,2})?)/);return m?money(m[1]):null;};
+ const absent=v=>v!=null&&/^(?:Not included|Not selected|Not covered|None|No|N\/?A|[-–—])(?:\s|$)/i.test(v);
+ const pair=v=>{const m=v?.match(/\$?\s*([\d,]+)\s*\/\s*\$?\s*([\d,]+)/);return m?[m[1],m[2]].map(x=>{const n=money(x);return n<1000?n*1000:n;}):null;};
+ const discountsFor=b=>[...b.details,...b.summary].flatMap(text=>[...text.matchAll(/^(?:Discounts\/Preferences|Applied discounts)\b([\s\S]*?)(?=^Payment plans|^Page \d|(?![\s\S]))/gim)].map(m=>m[1])).join(' ').replace(/\s+/g,' ');
+ for(const [key,b] of Object.entries(blocks)){
+  const label=key==='auto'?'Auto':'Home',text=[...b.summary,...b.details].join('\n');
+  const agency=/\bKamdyn\s+Klingensmith\s+Agency\b/i.exec(text)?.[0];
+  add('Agency',label+' agency name','Kamdyn Klingensmith Agency',agency?.replace(/\s+/g,' ')||'Not listed',!!agency);
+  let start=null;
+  for(const page of [...b.summary,...b.details]){
+   const m=/\b(?:Policy start date|Effective dates?|Policy effective date)\b[^\n]*(?:\n[^\n]*){0,3}/i.exec(page);
+   if(m&&(start=firstDate(m[0])))break;
+  }
+  const prep=firstDate(text.match(/Prepared\s+on[\s\S]{0,35}/i)?.[0]||whole.match(/Prepared\s+on[\s\S]{0,35}/i)?.[0]||'');
+  const days=(timestamp(start)-timestamp(prep))/86400000;
+  add('Date',label+' effective date','7 days after Prepared on',Number.isFinite(days)?days+' days':null,Number.isFinite(days)?days===7:null);
+ }
+ if(blocks.auto){
+  const b=blocks.auto,detail=b.details.join('\n'),summary=b.summary.join('\n');
+  const bw=/Bristol\s+West/i.test(b.carrier||'')||/^Product\s+Bristol\s+West/im.test(detail);
+  const farmers=/Farmers/i.test(b.carrier||'')||/^Product\s+Farmers/im.test(detail);
+  add('Auto','Auto carrier','Bristol West or Farmers',b.carrier||(bw?'Bristol West':farmers?'Farmers':'Not identified'),bw||farmers?true:null);
+  const bi=get(b,'Bodily injury(?: liability)?\\b'),biPair=pair(bi);
+  add('Auto Liability','Bodily injury','At least $50,000/$100,000',bi,bi==null?null:biPair?.[0]>=50000&&biPair?.[1]>=100000);
+  const pd=get(b,'Property damage(?: liability)?\\b'),pdAmount=amount(pd);
+  add('Auto Liability','Property damage','At least $50,000',pd,pd==null?null:pdAmount>=50000);
+  for(const [label,pattern] of [['Uninsured motorist BI','Uninsured motorist(?:s)?(?:[ \\t]+[-–—][ \\t]*|[ \\t]+)(?:bodily injury)\\b'],['Underinsured motorist BI','Underinsured motorist(?:s)?(?:[ \\t]+[-–—][ \\t]*|[ \\t]+)(?:bodily injury)\\b']]){
+   const value=get(b,pattern)??get(b,'(?:Uninsured\\s*[/&]\\s*Underinsured|UM\\s*[/&]\\s*UIM) (?:motorist(?:s)? )?(?:bodily injury)?\\b'),p=pair(value);
+   add('Auto Liability',label,'At least $50,000/$100,000',value,value==null?null:p?.[0]>=50000&&p?.[1]>=100000);
+  }
+
+  const medical=get(b,'(?:Medical payments|Medical|Med(?:ical)? pay)\\b');
+  add('Auto Coverage','Medical payments','$5,000',medical,medical==null?null:amount(medical)===5000);
+
+  const discountText=discountsFor(b);
+  const home=/\b(?:Farmers\s+Home|Home\s+or\s+Condo|Home\s*\(\s*inc\.?\s+Condo\s*\)|Auto\s*\/\s*Home)(?=\W|$)/i.test(discountText);
+  add('Discounts','Home (inc Condo)','Included',home?'Included':'Not listed',home);
+  const owner=/\bHomeowner(?:s)?\b/i.test(discountText);
+  add('Discounts','Homeowner','Included',owner?'Included':'Not listed',owner);
+  // Detail headings keep coverage values scoped to the individual vehicle.
+  const heads=[...detail.matchAll(/^((?:19|20)\d{2}\s+[A-Za-z][^\n]*)\n\s*Coverage\b[^\n]*/gim)];
+  let vehicles=heads.map((m,i)=>({name:m[1].trim(),text:detail.slice(m.index,heads[i+1]?.index??detail.length),detail:true}));
+  const table=summary.match(/Coverage for your property([\s\S]*?)(?=Additional selected vehicle coverages|^Applied discounts|^Page \d|(?![\s\S]))/im)?.[1]||'';
+  const summaryHeads=[...table.matchAll(/^((?:19|20)\d{2}\s+[A-Za-z][^\n]*)/gim)];
+  const key=n=>n.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).slice(0,3).join(' ');
+  for(const [i,m] of summaryHeads.entries()){
+   const name=m[1].replace(/\s+(?:\$[\d,]+|[-–—])(?:\s|$)[\s\S]*$/,'').trim();
+   if(vehicles.some(v=>key(v.name).startsWith(key(name))||key(name).startsWith(key(v.name))))continue;
+   const section=table.slice(m.index,summaryHeads[i+1]?.index??table.length);
+   const vals=[...section.slice(name.length).matchAll(/\$\s*([\d,]+(?:\.\d{2})?)|(?:^|\s)([-–—])(?=\s|$)/g)].map(x=>x[1]?'$'+x[1]:'Not included');
+   const header=table.slice(0,summaryHeads[0]?.index??0),comp=/Comprehensive/i.test(header),coll=/Collision/i.test(header);
+   vehicles.push({name,detail:false,comp:comp?vals[0]??null:'Not included',coll:coll?vals[comp?1:0]??null:'Not included'});
+  }
+  vehicleCount=vehicles.length||null;
+  if(!vehicles.length)add('Vehicle Coverage','Vehicle details','Readable coverages for every vehicle',null,null);
+  for(const v of vehicles){
+   const group='Vehicle Coverage';
+   for(const [label,k] of [['Comprehensive','comp'],['Collision','coll']]){
+    const value=v.detail?rowValue(v.text,label+'(?: Deductible)?\\b(?![ \\t]+plus)'):v[k];
+    add(group,v.name+' '+label,'Included with $1,000 deductible',value||'Not listed',value==null?(v.detail?false:null):!absent(value)&&amount(value)===1000);
+   }
+
+   if(v.detail){
+    const comp=rowValue(v.text,'Comprehensive\\b'),coll=rowValue(v.text,'Collision\\b');
+    if(comp!=null&&coll!=null&&!absent(comp)&&!absent(coll)){
+     const umpd=rowValue(v.text,'(?:Uninsured (?:motorist )?property damage|UMPD|UM-PD)\\b');
+     add(group,v.name+' Uninsured Property Damage','Included when Comp and Collision are included',umpd||'Not listed',umpd!=null&&!absent(umpd)&&(/^(?:Included|Yes)\b/i.test(umpd)||amount(umpd)>0));
+    }
+   }
+   const road=v.detail?rowValue(v.text,'(?:Road\\s*side assistance|Towing and road service)\\b'):null;
+   add(group,v.name+' Roadside assistance','Included / Yes / Standard',road||'Not listed',road==null?(v.detail?false:null):/^(?:Included|Yes|Standard)\b/i.test(road));
+  }
+ }
+
+
+ if(blocks.home){
+  const b=blocks.home;
+  for(const [label,pattern,n] of [['Personal liability','Personal liability\\b',500000],['Guest medical','Guest medical\\b',5000]]){
+   const v=get(b,pattern);add('Home Coverage',label,dollars(n),v,v==null?null:amount(v)===n);
+  }
+  for(const [label,pattern] of [['Service line','(?:Service line|Utility line)(?: coverage)?\\b'],['Sewer and drain','(?:Sewer (?:and|&) drain|Sewer(?: and drain)? backup|Water backup(?: and sump)?)(?: coverage)?\\b']]){
+   const v=get(b,pattern);add('Home Coverage',label,'Included',v,v==null?null:!absent(v)&&(/^(?:Included|Yes)\b/i.test(v)||amount(v)>0));
+  }
+ }
+ const status=checks.some(c=>c.state==='fail')?'fail':checks.some(c=>c.state==='review')?'review':'pass';
+ return {name,filename,type,vehicleCount,checks,status,text:raw};
+}
+
+let pdfReader;
+async function readPDF(file){
+ const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/';
+ const lib=await (pdfReader??=import(base+'pdf.min.mjs').catch(e=>{pdfReader=null;throw Error('PDF reader could not load. Connect to the internet and try again.');}));
+ lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+ const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+ try{const pages=[];for(let n=1;n<=doc.numPages;n++)pages.push(pageText((await (await doc.getPage(n)).getTextContent()).items));return pages.join('\f');}
+ finally{await doc.destroy();}
+}
+async function handle(files){for(const f of [...files].filter(f=>/\.pdf$/i.test(f.name))){document.getElementById('progress').textContent='Checking '+f.name;try{const t=await readPDF(f);results.push(analyze(t,f.name));}catch(e){results.push({filename:f.name,name:f.name,type:'Unknown',status:'review',checks:[{label:'PDF reading',state:'review',expected:'Readable text PDF',found:e.message}],text:''});}render();}document.getElementById('progress').textContent='Finished.';}
+
+let activeFilter='all';
+function checkPanel(title,checks){return `<div class="detail-group ${title.startsWith('Home')?'home-group':''}"><h4>${esc(title)}</h4>${checks.map(c=>`<div class="check-item"><span class="ci-icon ${c.state==='pass'?'ci-ok':c.state==='fail'?'ci-fail':'ci-warn'}">${c.state==='pass'?'✓':c.state==='fail'?'✗':'⚠'}</span><span class="ci-label">${esc(c.label)}<small style="display:block;font-size:11px">Required: ${esc(c.expected)}</small></span><span class="ci-val ${c.state==='pass'?'ok':c.state==='fail'?'bad':'neutral'}" style="white-space:normal">${esc(c.found||(c.state==='pass'?'Verified':'Missing'))}</span></div>`).join('')}</div>`;}
+function render(){const q=document.getElementById('search').value.toLowerCase();document.getElementById('summary').innerHTML=[['Total',results.length,''],['✓ Passed',results.filter(r=>r.status==='pass').length,'good'],['✗ Flagged',results.filter(r=>r.status==='fail').length,'bad'],['⚠ Warnings',results.filter(r=>r.status==='review').length,'review']].map(([label,n,color])=>`<div class="summary-card"><div class="summary-label">${label}</div><div class="summary-num ${color}">${n}</div></div>`).join('');
+const shown=results.filter(r=>(activeFilter==='all'||activeFilter===r.status)&&(!q||(r.name+' '+r.filename).toLowerCase().includes(q)));
+document.getElementById('results').innerHTML=shown.map((r,i)=>{const groups=new Map();for(const c of r.checks){let group=c.group||'PDF';if(!groups.has(group))groups.set(group,[]);groups.get(group).push(c);}const flags=r.checks.filter(c=>c.state!=='pass').map(c=>`<span class="${c.state==='fail'?'err-pill':'warn-pill'}">${c.state==='fail'?'⚑':'⚠'} ${esc(c.label)} — must be ${esc(c.expected)}; found: ${esc(c.found||'Missing')}</span>`).join('')||'<span class="ok-text">✓ All checks passed</span>';return `<tr class="row-card"><td colspan="5"><details><summary class="row-main" style="grid-template-columns:205px 145px 78px 110px minmax(260px,1fr)"><div class="col-name"><div class="cname">▸ ${esc(r.name)}</div><div class="fname">${esc(r.filename)}</div></div><div><span class="chip chip-farmers">${esc(r.type)}</span></div><div class="rules">${r.type.includes('Auto')?(r.vehicleCount??'–'):'–'}</div><div><span class="status-badge status-${r.status==='review'?'warn':r.status}">${r.status==='pass'?'✓ PASS':r.status==='fail'?'✗ FLAGGED':'⚠ REVIEW'}</span></div><div>${flags}</div></summary><div style="padding:15px 14px 22px 46px"><div class="row-details-grid">${[...groups].map(([k,v])=>checkPanel(k,v)).join('')}</div><details style="margin-top:15px"><summary class="btn-action" style="display:inline-block">🔍 Debug</summary><pre style="white-space:pre-wrap;margin-top:12px;font-size:12px">${esc(r.text)}</pre></details></div></details></td></tr>`;}).join('')||'<tr><td colspan="5" style="padding:35px;text-align:center;color:var(--muted)">No results match.</td></tr>';}
+document.getElementById('select').onclick=()=>document.getElementById('files').click();document.getElementById('files').onchange=e=>{handle(e.target.files);e.target.value='';};const zone=document.getElementById('zone');zone.onclick=e=>{if(e.target.closest('#select,#files'))return;document.getElementById('files').click();};zone.tabIndex=0;zone.setAttribute('role','button');zone.setAttribute('aria-label','Select quote PDF files');zone.onkeydown=e=>{if(e.target===zone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();document.getElementById('files').click();}};zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();handle(e.dataTransfer.files);};document.getElementById('search').oninput=render;document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();});document.getElementById('clear').onclick=()=>{results.length=0;render();};function exportResults(flagged=false){const cell=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['Filename','Customer','Type','Status','Check','Required','Found','Check status'],...results.filter(r=>!flagged||r.status==='fail').flatMap(r=>r.checks.map(c=>[r.filename,r.name,r.type,r.status,c.label,c.expected,c.found,c.state]))];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=flagged?'Kamdyn-FIQ-QC-Flagged.csv':'Kamdyn-FIQ-QC.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById('export').onclick=()=>exportResults();document.getElementById('exportFlagged').onclick=()=>exportResults(true);
+const kamdynHelper="// ==UserScript==\n// @name         TritoX Kamdyn FIQ Lead Info\n// @namespace    tritoxtech.kamdyn.fiq\n// @version      1.0.0\n// @description  Display prior insurance BI/PD and warn below 50/100/50. Read only.\n// @match        https://alta.farmers.com/*\n// @match        https://tritoxtech.github.io/*\n// @noframes\n// @grant        GM_getValue\n// @grant        GM_setValue\n// ==/UserScript==\n(function(){\n'use strict';\nconst KEY='tritox_kamdyn_prior_v1',TTL=8*3600000;\nconst tidy=s=>String(s??'').replace(/\\s+/g,' ').trim();\nconst norm=s=>tidy(s).toLowerCase().replace(/[^\\p{L}\\p{N}]/gu,'');\nconst amt=s=>{let n=Number(s.replace(/[^0-9]/g,''));if(n<1000)n*=1000;return '$'+n.toLocaleString('en-US');};\nfunction prior(raw){\n const header=/Prior insurance information/i.exec(raw);if(!header)return null;\n const section=raw.slice(header.index+header[0].length).split(/(?:^\\s*(?:Current quotes|Rates summary|Auto coverages|Drivers and vehicles)\\s*$)/im)[0].slice(0,4500);\n const status=/\\b(In Effect|Expired)\\b/gi;\n const matches=[...section.matchAll(status)];\n const records=matches.map((m,i)=>{\n  const previous=matches[i-1], next=matches[i+1];\n  const before=section.slice(previous?previous.index+previous[0].length:0,m.index).split(/\\n+/).map(tidy).filter(Boolean);\n  const after=section.slice(m.index+m[0].length,next?.index??section.length);\n  const bi=after.match(/(?:Bodily\\s+injury(?:\\s+liability)?|\\bBI\\b)[^\\d$]{0,100}(\\$?\\s*[\\d,]+)\\s*\\/\\s*(\\$?\\s*[\\d,]+)/i);\n  const pd=after.match(/(?:Property\\s+damage(?:\\s+liability)?|\\bPD\\b)[^\\d$]{0,100}(\\$?\\s*[\\d,]+)/i);\n  const ignored=/^(?:Carrier|Company|Status|Current insurance|Insurance company|Insurance information|Prior insurance|Edit|Add|Delete|Remove|Effective date|Expiration date|Policy number|\\d|\\$|Bodily injury|Property damage|BI\\b|PD\\b)/i;\n  const company=before.filter(v=>!ignored.test(v)&&/\\p{L}/u.test(v)).at(-1)||'';\n  return {company,bi:bi?amt(bi[1])+' / '+amt(bi[2]):'',pd:pd?amt(pd[1]):'',status:/expired/i.test(m[0])?'Expired':'In Effect'};\n }).filter(r=>r.company||r.bi||r.pd);\n return records.find(r=>r.status==='In Effect')||records.find(r=>r.status==='Expired')||null;\n}\nfunction read(){const now=Date.now();try{const v=JSON.parse(GM_getValue(KEY,'[]'));return Array.isArray(v)?v.filter(r=>r?.at<=now&&now-r.at<TTL):[];}catch{return [];}}\nfunction publish(){\n if(!/Kamdyn FIQ/i.test(document.title))return;\n let node=document.getElementById('tritox-kamdyn-prior-bridge');\n if(!node){node=document.createElement('script');node.type='application/json';node.id='tritox-kamdyn-prior-bridge';document.body.append(node);}\n const value=JSON.stringify(read());if(node.textContent!==value){node.textContent=value;document.dispatchEvent(new Event('tritox-kamdyn-prior'));}\n}\nif(location.hostname!=='alta.farmers.com'){publish();setInterval(publish,1000);return;}\nlet minimized=false,signature='',position=null,dragging=false;\nconst panelId='tritox-kamdyn-lead-info';\nfunction identity(raw){\n const id=raw.match(/\\bALTA\\s*#\\s*(\\d+)/i)?.[1]||[...new URLSearchParams(location.search)].find(([k])=>/^transactionid$|^quoteid$/i.test(k))?.[1];\n const name=raw.match(/(?:^|\\n)([^\\n]+?)\\s*[-\u2013]\\s*(?:Auto(?:\\s*\\+\\s*(?:Home|Renters))?|Home|Renters)\\s*(?=\\n|$)/i)?.[1];\n return id&&name?{id,name:tidy(name)}:null;\n}\nfunction spouseSnapshot(raw){\n if(!/Rated drivers\\s*\\(\\d+\\)/i.test(raw))return null;\n const visible=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility==='visible';};\n const headings=[...document.querySelectorAll('h1,h2,h3,h4,h5,div,span,p,label')].filter(el=>/^Rated drivers\\s*\\(\\d+\\)$/i.test(tidy(el.textContent))&&visible(el));\n const top=headings.at(-1)?.getBoundingClientRect().bottom;\n if(top==null)return null;\n const labels=[...document.querySelectorAll('label,th,td,div,span')].filter(el=>/^Relationship to PNI\\s*\\*?$/i.test(tidy(el.textContent))&&visible(el));\n const controls=[...document.querySelectorAll('select,[role=\"combobox\"],mat-select')].filter(visible);\n const choices=new Set();\n for(const label of labels){\n  const row=label.getBoundingClientRect();\n  if(row.top<top-5)continue;\n  for(const control of controls){\n   const box=control.getBoundingClientRect();\n   if(box.left<=row.left||Math.abs((box.top+box.bottom-row.top-row.bottom)/2)>20)continue;\n   const value=tidy(control.tagName==='SELECT'?control.selectedOptions[0]?.textContent:control.querySelector('.mat-mdc-select-value,.mat-select-value')?.textContent||control.value||control.innerText);\n   if(value)choices.add(value);\n  }\n }\n return choices.size?[...choices].some(v=>/^(?:Spouse(?:\\s*\\/\\s*(?:DP|Domestic Partner))?|Husband|Wife)$/i.test(v)):null;\n}\nfunction placePanel(panel){\n if(!position)return;\n const {width,height}=panel.getBoundingClientRect();\n position={\n  x:Math.max(0,Math.min(position.x,window.innerWidth-width)),\n  y:Math.max(0,Math.min(position.y,window.innerHeight-height))\n };\n Object.assign(panel.style,{left:position.x+'px',top:position.y+'px',right:'auto',bottom:'auto'});\n}\nfunction enablePanelDrag(head,panel){\n let start=null;\n head.addEventListener('pointerdown',e=>{\n  if(e.button!==0||!e.isPrimary||e.target.closest('button'))return;\n  const box=panel.getBoundingClientRect();\n  start={id:e.pointerId,dx:e.clientX-box.left,dy:e.clientY-box.top};\n  dragging=true;\n  head.setPointerCapture(e.pointerId);\n });\n head.addEventListener('pointermove',e=>{\n  if(start?.id!==e.pointerId)return;\n  position={x:e.clientX-start.dx,y:e.clientY-start.dy};\n  placePanel(panel);\n });\n const stop=e=>{if(start?.id===e.pointerId){start=null;dragging=false;}};\n for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,stop);\n}\nwindow.addEventListener('resize',()=>{\n const panel=document.getElementById(panelId);\n if(panel)placePanel(panel);\n});\nfunction tick(){\n if(dragging)return;\n const existing=document.getElementById(panelId);\n if(existing)existing.hidden=true;\n const raw=document.body?.innerText||'';\n if(existing)existing.hidden=false;\n const who=identity(raw);\n if(!who){existing?.remove();signature='';return;}\n const records=read();\n const saved=records.find(r=>r.id===who.id&&norm(r.name)===norm(who.name));\n const p=prior(raw);\n const info=p||saved?.prior||null;\n const swap=null;\n if(!info&&swap!==true){existing?.remove();signature='';if(saved?.swap)GM_setValue(KEY,JSON.stringify(records.filter(r=>r.id!==who.id)));return;}\n if(JSON.stringify(saved?.prior??null)!==JSON.stringify(info)||(saved?.swap??null)!==swap)\n  GM_setValue(KEY,JSON.stringify([...records.filter(r=>r.id!==who.id),{...who,prior:info,swap,at:Date.now()}].slice(-40)));\n const next=JSON.stringify([who,info,swap,minimized]);if(existing&&signature===next)return;signature=next;\n const panel=existing||document.createElement('aside');panel.id=panelId;\n panel.style.cssText='position:fixed;right:18px;bottom:18px;z-index:2147483646;width:310px;max-width:calc(100vw - 36px);box-sizing:border-box;background:white;border:2px solid #16a34a;border-radius:12px;overflow:hidden;box-shadow:0 7px 24px #12352226;font:14px/1.5 Arial,sans-serif;color:#17243b;';\n const el=(tag,label,css)=>{const n=document.createElement(tag);n.textContent=label;n.style.cssText=css;return n;};\n const head=el('div','Tritox Lead Info','cursor:move;user-select:none;touch-action:none;display:flex;align-items:center;justify-content:space-between;background:#148238;color:white;font-weight:700;padding:10px 12px;');\n const toggle=el('button',minimized?'+':'\u2212','width:24px;height:24px;border:0;border-radius:5px;background:white;color:#148238;font-size:18px;cursor:pointer;');\n toggle.type='button';toggle.setAttribute('aria-label',minimized?'Expand lead info':'Minimize lead info');toggle.setAttribute('aria-expanded',String(!minimized));toggle.onclick=()=>{minimized=!minimized;tick();};head.append(toggle);\n enablePanelDrag(head,panel);\n panel.replaceChildren(head);\n if(!minimized){\n  const body=el('div','','padding:12px 15px;max-height:65vh;overflow:auto;');\n  body.append(el('div',who.name,'font-size:15px;font-weight:700'),el('div','ALTA # '+who.id,'font-size:11px;color:#64748b;margin-bottom:8px;'));\n  if(swap)body.append(el('div','Swap PNI \u2014 spouse listed','padding:8px;margin:6px 0;background:#fff4cf;border-radius:6px;color:#78350f;font-weight:700;'));\n  const values=(info?.bi||'').match(/[\\d,]+/g)?.map(v=>Number(v.replace(/,/g,'')))||[];\n  const pd=Number((info?.pd||'').replace(/[^0-9]/g,''));\n  const below=(values.length===2&&(values[0]<50000||values[1]<100000))||(pd>0&&pd<50000);\n  const message=below?'Use at least 50/100/50 \u2014 prior BI/PD is below the minimum.':values.length===2&&pd>0?'Prior BI/PD meets 50/100/50 minimum.':'Prior BI/PD not fully detected \u2014 verify at least 50/100/50.';\n  body.append(el('div',message,'padding:9px;margin:8px 0;border-radius:6px;font-weight:700;background:'+(below?'#fee2e2;color:#991b1b;':'#eff6ff;color:#1e40af;')));\n  if(info)for(const [key,value] of [['Insurance carrier',info.company],['Policy status',info.status],['BI',info.bi],['PD',info.pd]]){\n   const row=el('div','','display:flex;justify-content:space-between;gap:12px;padding:6px 0;');\n   row.append(el('span',key,'font-weight:600;color:#475569;'),el('strong',value||'\u2013','text-align:right;font-size:15px;'));body.append(row);\n  }\n  panel.append(body);\n }\n if(!existing)document.body.append(panel);\n placePanel(panel);\n}\ntick();setInterval(tick,900);\n})();\n";
+document.getElementById("helperCode").textContent=kamdynHelper;document.getElementById("copyHelper").onclick=async function(){try{await navigator.clipboard.writeText(kamdynHelper);this.textContent="Copied";}catch{this.textContent="Select and copy the script below";document.querySelector("#helperCode").parentElement.open=true;}};
+render();
+</script></body></html>
