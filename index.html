@@ -282,8 +282,8 @@ function analyze(raw,filename){
    if(v.detail){
     const comp=rowValue(v.text,'Comprehensive\\b'),coll=rowValue(v.text,'Collision\\b');
     if(comp!=null&&coll!=null&&!absent(comp)&&!absent(coll)){
-     const umpd=rowValue(v.text,'(?:Uninsured (?:motorist )?property damage|UMPD|UM-PD)\\b');
-     add(group,v.name+' Uninsured Property Damage','Included when Comp and Collision are included',umpd||'Not listed',umpd!=null&&!absent(umpd)&&(/^(?:Included|Yes)\b/i.test(umpd)||amount(umpd)>0));
+     const umpd=rowValue(v.text,'(?:Uninsured\\s+(?:motorist\\s*)?(?:[-–—]\\s*)?property\\s+damage|UMPD|UM-PD)\\b');
+     add(group,v.name+' Uninsured Property Damage',bw?'Dollar limit when Comp and Collision are included':'Included when Comp and Collision are included',umpd||'Not listed',umpd!=null&&!absent(umpd)&&(bw?amount(umpd)>0:/^(?:Included|Yes)\b/i.test(umpd)));
     }
    }
    const road=v.detail?rowValue(v.text,'(?:Road\\s*side assistance|Towing and road service)\\b'):null;
