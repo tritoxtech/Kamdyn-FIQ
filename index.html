@@ -219,6 +219,7 @@ function analyze(raw,filename){
  const get=(b,label)=>rowValue(b.details.join('\n'),label)??rowValue(b.summary.join('\n'),label);
  const amount=v=>{const m=v?.match(/\$?\s*([\d,]+(?:\.\d{1,2})?)/);return m?money(m[1]):null;};
  const absent=v=>v!=null&&/^(?:Not included|Not selected|Not covered|None|No|N\/?A|[-–—])(?:\s|$)/i.test(v);
+ const physicalIncluded=v=>!!v&&!absent(v)&&(/^(?:Included|Yes)\b/i.test(v.trim())||/^\s*(?:Deductible\s*:?\s*)?\$?\s*[\d,]+(?:\.\d{1,2})?(?:\s|$)/i.test(v));
  const pair=v=>{const m=v?.match(/\$?\s*([\d,]+)\s*\/\s*\$?\s*([\d,]+)/);return m?[m[1],m[2]].map(x=>{const n=money(x);return n<1000?n*1000:n;}):null;};
  const discountsFor=b=>[...b.details,...b.summary].flatMap(text=>[...text.matchAll(/^(?:Discounts\/Preferences|Applied discounts)\b([\s\S]*?)(?=^Payment plans|^Page \d|(?![\s\S]))/gim)].map(m=>m[1])).join(' ').replace(/\s+/g,' ');
  for(const [key,b] of Object.entries(blocks)){
@@ -272,18 +273,39 @@ function analyze(raw,filename){
   }
   vehicleCount=vehicles.length||null;
   if(!vehicles.length)add('Vehicle Coverage','Vehicle details','Readable coverages for every vehicle',null,null);
+  const readUmpd=text=>{
+     const coverageText=text.replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\u00a0/g,' ');
+     const label=/^\s*(?:Uninsured\s+(?:motorists?\s*)?(?:-\s*)?property\s+damage|UM\s*-?\s*PD)\b[ \t:]*([^\n]*)/im.exec(coverageText);
+     let umpd=null;
+     if(label){
+      const tail=coverageText.slice(label.index+label[0].length).split('\n').slice(0,3);
+      const values=[label[1].trim(),...tail.map(x=>x.trim())].filter(Boolean);
+      // Only read the coverage value, never a later vehicle premium or another coverage.
+      for(const value of values){
+       if(/^(?:Not\s+(?:included|selected|covered)|None|No|N\/?A)(?:\s|$)/i.test(value)){umpd=value;break;}
+       if(/^(?:Included|Yes)\b/i.test(value)||/^\$?\s*\d[\d,]*(?:\.\d{1,2})?(?:\s|$)/.test(value)){umpd=value;break;}
+       if(!/^(?:Limit\s*\/?\s*Deductible|[-:])$/i.test(value))break;
+      }
+     }
+     return {found:!!label,value:umpd};
+  };
+  // BW may list UMPD in the shared liability section; Farmers requires each vehicle row.
+  const sharedSections=[...detail.matchAll(/^Applied to all vehicles[^\n]*\n([\s\S]*?)(?=^Vehicles\b|^\d{4}\s+[A-Za-z]|(?![\s\S]))/gim)].map(m=>m[1]);
+  const sharedUmpd=sharedSections.map(readUmpd).find(x=>x.found);
   for(const v of vehicles){
    const group='Vehicle Coverage';
    for(const [label,k] of [['Comprehensive','comp'],['Collision','coll']]){
     const value=v.detail?rowValue(v.text,label+'(?: Deductible)?\\b(?![ \\t]+plus)'):v[k];
-    if(value!=null&&!absent(value))add(group,v.name+' '+label,'$1,000 deductible when included',value,amount(value)===1000);
+    if(physicalIncluded(value))add(group,v.name+' '+label,'$1,000 deductible when included',value,amount(value)===1000);
    }
 
    if(v.detail){
-    const comp=rowValue(v.text,'Comprehensive\\b'),coll=rowValue(v.text,'Collision\\b');
-    if(comp!=null&&coll!=null&&!absent(comp)&&!absent(coll)){
-     const umpd=rowValue(v.text,'(?:Uninsured\\s+(?:motorist\\s*)?(?:[-–—]\\s*)?property\\s+damage|UMPD|UM-PD)\\b');
-     add(group,v.name+' Uninsured Property Damage',bw?'Dollar limit when Comp and Collision are included':'Included when Comp and Collision are included',umpd||'Not listed',umpd!=null&&!absent(umpd)&&(bw?amount(umpd)>0:/^(?:Included|Yes)\b/i.test(umpd)));
+    const comp=rowValue(v.text,'Comprehensive(?: Deductible)?\\b(?![ \\t]+plus)'),coll=rowValue(v.text,'Collision(?: Deductible)?\\b(?![ \\t]+plus)');
+    if(physicalIncluded(comp)&&physicalIncluded(coll)){
+     const localUmpd=readUmpd(v.text);
+     const umpd=localUmpd.found?localUmpd.value:(bw?sharedUmpd?.value??null:null);
+     const accepted=umpd!=null&&!absent(umpd)&&(bw?amount(umpd)>0:/^(?:Included|Yes)\b/i.test(umpd));
+     add(group,v.name+' Uninsured Property Damage',bw?'Dollar limit when Comp and Collision are included':'Included when Comp and Collision are included',umpd||'Not listed',accepted);
     }
    }
    const road=v.detail?rowValue(v.text,'(?:Road\\s*side assistance|Towing and road service)\\b'):null;
